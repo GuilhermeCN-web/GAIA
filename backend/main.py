@@ -1,5 +1,6 @@
 import os
 import uuid
+import logging
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -10,19 +11,20 @@ from pydantic import BaseModel
 from google.adk.apps import App
 from google.adk.runners import InMemoryRunner
 from google.genai import types
+from google.genai.errors import APIError
 
 from agents.general_assistant.agent import root_agent
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-# Carrega as variáveis do .env na raiz do projeto
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 
 if not os.getenv("GOOGLE_API_KEY"):
     raise RuntimeError("GOOGLE_API_KEY não encontrada no arquivo .env")
 
-
-# Configuração do ADK
 adk_app = App(
     name="ai_agent_hub",
     root_agent=root_agent,
@@ -30,12 +32,12 @@ adk_app = App(
 
 runner = InMemoryRunner(app=adk_app)
 
-# API FastAPI
 app = FastAPI(
     title="AI Agent Hub API",
     description="API para executar agentes de IA.",
     version="0.1.0",
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -58,7 +60,9 @@ class ChatResponse(BaseModel):
 
 @app.get("/")
 async def home():
-    return {"message": "AI Agent Hub API está funcionando!"}
+    return {
+        "message": "AI Agent Hub API está funcionando!"
+    }
 
 
 @app.get("/health")
@@ -68,6 +72,7 @@ async def health():
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
+
     if not request.message.strip():
         raise HTTPException(
             status_code=400,
@@ -93,7 +98,9 @@ async def chat(request: ChatRequest):
 
         message = types.Content(
             role="user",
-            parts=[types.Part.from_text(text=request.message)],
+            parts=[
+                types.Part.from_text(text=request.message)
+            ],
         )
 
         response_text = ""
@@ -115,8 +122,47 @@ async def chat(request: ChatRequest):
             session_id=session.id,
         )
 
-    except Exception as error:
+    except APIError as error:
+
+        status_code = getattr(error, "code", 502)
+
+        logger.exception(
+            "Erro retornado pela API do Gemini."
+        )
+
+        if status_code == 503:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "O serviço de IA está temporariamente "
+                    "sobrecarregado. Tente novamente em alguns instantes."
+                ),
+            )
+
+        if status_code == 429:
+            raise HTTPException(
+                status_code=429,
+                detail=(
+                    "Limite de requisições da IA atingido. "
+                    "Tente novamente mais tarde."
+                ),
+            )
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Não foi possível obter uma resposta "
+                "do serviço de IA."
+            ),
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Erro interno ao executar o agente."
+        )
+
         raise HTTPException(
             status_code=500,
-            detail=f"Erro ao executar o agente: {str(error)}",
+            detail="Ocorreu um erro interno ao executar o agente.",
         )
