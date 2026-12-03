@@ -1,8 +1,6 @@
 
 import {
   Bot,
-  Code2,
-  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,21 +21,5 @@ export const agents: Agent[] = [
     category: "Assistente geral",
     icon: Bot,
     available: true,
-  },
-  {
-    slug: "python-expert",
-    name: "Python Expert",
-    description: "Especialista em Python, automação e desenvolvimento.",
-    category: "Programação",
-    icon: Code2,
-    available: false,
-  },
-  {
-    slug: "code-reviewer",
-    name: "Code Reviewer",
-    description: "Análise de código, boas práticas e identificação de erros.",
-    category: "Desenvolvimento",
-    icon: ShieldCheck,
-    available: false,
-  },
+  }
 ];

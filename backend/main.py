@@ -13,7 +13,7 @@ from google.adk.runners import InMemoryRunner
 from google.genai import types
 from google.genai.errors import APIError
 
-from agents.general_assistant.agent import root_agent
+from agents.GAIA.agent import root_agent
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

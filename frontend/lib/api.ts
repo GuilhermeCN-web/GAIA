@@ -1,36 +1,33 @@
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-export async function sendMessage(message: string): Promise<string> {
+interface ChatResponse {
+  response: string;
+  session_id: string;
+}
+
+export async function sendMessage(
+  message: string,
+  sessionId: string | null
+): Promise<ChatResponse> {
   const response = await fetch(`${API_URL}/chat`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({
+      message,
+      session_id: sessionId,
+    }),
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => null);
-
-    throw new Error(
-      errorData?.detail || `Erro na API: ${response.status}`
-    );
-  }
 
   const data = await response.json();
 
-  const reply =
-    data.response ??
-    data.reply ??
-    data.output ??
-    data.text;
-
-  if (typeof reply !== "string") {
+  if (!response.ok) {
     throw new Error(
-      "A API respondeu, mas não foi possível identificar o texto da resposta."
+      data.detail || "Não foi possível obter uma resposta do agente."
     );
   }
 
-  return reply;
+  return data as ChatResponse;
 }

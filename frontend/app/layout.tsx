@@ -1,13 +1,9 @@
-
 import type { Metadata } from "next";
 import "./globals.css";
 
-import Sidebar from "@/components/layout/Sidebar";
-import Header from "@/components/layout/Header";
-
 export const metadata: Metadata = {
-  title: "AI Agent Hub",
-  description: "Central de agentes inteligentes.",
+  title: "General Assistant | AI Agent Hub",
+  description: "Assistente inteligente para tarefas e dúvidas gerais.",
 };
 
 export default function RootLayout({
@@ -18,15 +14,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className="bg-[#090b12] text-white antialiased">
-        <Sidebar />
-
-        <div className="min-h-screen pl-64">
-          <Header />
-
-          <main className="p-6 md:p-8">
-            {children}
-          </main>
-        </div>
+        <main className="min-h-screen p-4 md:p-5">
+          {children}
+        </main>
       </body>
     </html>
   );
