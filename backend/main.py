@@ -70,6 +70,7 @@ async def health():
     return {"status": "ok"}
 
 
+@app.post("/api/chat", response_model=ChatResponse)
 @app.post("/chat", response_model=ChatResponse)
 async def chat(request: ChatRequest):
 
