@@ -49,7 +49,7 @@ export default function ChatInput({
       <p className="mt-3 text-center text-sm text-white">
         A inteligência artificial pode cometer erros. Verifique informações importantes.
       </p>
-      <p className="mt-3 text-center text-xs text-[#68728a]">
+      <p className="mt-3 text-center text-xs text-[#A90000]">
         O sistema pode não estar disponível em horários de manutenção ou de alta demanda.
       </p>
     </form>
